@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Александр
 -/
 
-import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Basic
 
 /-!
 # DoublingRules
@@ -18,7 +18,7 @@ namespace DoublingRules
 
 class DoublingAlgebra (α : Type) extends Add α, Mul α, Neg α
 
-inductive Number (α : Type) [DoublingAlgebra α] : ℕ → Type where
+inductive Number (α : Type) : ℕ → Type where
   | ofBase (a : α) : Number α 0
   | btree {n : ℕ} (a b : Number α n) : Number α (n + 1)
 
@@ -47,19 +47,23 @@ inductive Conj where
 end CharacteristicsRules
 
 structure Rule where
-  left_hand_branch : CharacteristicsRules.Branch
-  right_hand_branch : CharacteristicsRules.Branch
+  leftHandBranch : CharacteristicsRules.Branch
+  rightHandBranch : CharacteristicsRules.Branch
 
-  isDoSwap : CharacteristicsRules.Swap
+  swap : CharacteristicsRules.Swap
 
-  isDoNeg : CharacteristicsRules.Sign
+  sign : CharacteristicsRules.Sign
 
-  left_hand_conj : CharacteristicsRules.Conj
-  right_hand_conj : CharacteristicsRules.Conj
+  leftHandConj : CharacteristicsRules.Conj
+  rightHandConj : CharacteristicsRules.Conj
 
-  where_put : CharacteristicsRules.Placement
+  wherePut : CharacteristicsRules.Placement
 
-def Rules := List Rule
+structure Rules where
+  rulesList : List Rule
+  A : Type
+  [algebra : DoublingAlgebra A]
+  conj {n : ℕ} : Number A n -> Number A n
 
 end DoublingRules
 
