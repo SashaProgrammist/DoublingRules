@@ -1,33 +1,34 @@
 import DoublingRules.Basic
 
 /-!
-# DublingRules Add
+# DoublingRules Add
 
-базовая реализация сложения
+базовые операции, связанные со сложением.
 -/
 
-namespace DoublingRulesAdd
-
-open DoublingRules
+namespace DoublingRules.Add
 
 def add (rules : Rules) {n : ℕ}
-    (α β : Number rules.A n) : Number rules.A n :=
-  letI : DoublingAlgebra rules.A := rules.algebra
+    (α β : Number rules.α n) : Number rules.α n :=
   match α, β with
   | Number.ofBase a, Number.ofBase b =>
-      Number.ofBase (a + b)
+      Number.ofBase (rules.algebra.add a b)
   | Number.btree lα rα, Number.btree lβ rβ =>
       Number.btree (add rules lα lβ) (add rules rα rβ)
 
 def neg (rules : Rules) {n : ℕ}
-    (α : Number rules.A n) : Number rules.A n :=
-  letI : DoublingAlgebra rules.A := rules.algebra
+    (α : Number rules.α n) : Number rules.α n :=
   match α with
   | Number.ofBase a =>
-    Number.ofBase (-a)
+    Number.ofBase (rules.algebra.neg a)
   | Number.btree lα rα =>
     Number.btree (neg rules lα) (neg rules rα)
 
-end DoublingRulesAdd
+def zero (rules : Rules) (n : ℕ) : Number rules.α n :=
+  match n with
+  | .zero => Number.ofBase rules.algebra.zero
+  | .succ n' => Number.btree (zero rules n') (zero rules n')
+
+end DoublingRules.Add
 
 
