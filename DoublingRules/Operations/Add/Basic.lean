@@ -8,26 +8,27 @@ import DoublingRules.Basic
 
 namespace DoublingRules.Add
 
-def add (rules : Rules) {n : ℕ}
-    (α β : Number rules.α n) : Number rules.α n :=
+def add {Base : Type u} (alg : DoublingAlgebraAdd Base) {n : ℕ}
+    (α β : Number Base n) : Number Base n :=
   match α, β with
   | Number.ofBase a, Number.ofBase b =>
-      Number.ofBase (rules.algebra.add a b)
+      Number.ofBase (alg.add a b)
   | Number.btree lα rα, Number.btree lβ rβ =>
-      Number.btree (add rules lα lβ) (add rules rα rβ)
+      Number.btree (add alg lα lβ) (add alg rα rβ)
 
-def neg (rules : Rules) {n : ℕ}
-    (α : Number rules.α n) : Number rules.α n :=
+def neg {Base : Type u} (alg : DoublingAlgebraAdd Base) {n : ℕ}
+    (α : Number Base n) : Number Base n :=
   match α with
   | Number.ofBase a =>
-    Number.ofBase (rules.algebra.neg a)
+    Number.ofBase (alg.neg a)
   | Number.btree lα rα =>
-    Number.btree (neg rules lα) (neg rules rα)
+    Number.btree (neg alg lα) (neg alg rα)
 
-def zero (rules : Rules) (n : ℕ) : Number rules.α n :=
+def zero {Base : Type u} (alg : DoublingAlgebraAdd Base) (n : ℕ)
+    : Number Base n :=
   match n with
-  | .zero => Number.ofBase rules.algebra.zero
-  | .succ n' => Number.btree (zero rules n') (zero rules n')
+  | .zero => Number.ofBase alg.zero
+  | .succ n' => Number.btree (zero alg n') (zero alg n')
 
 end DoublingRules.Add
 

@@ -16,12 +16,15 @@ import Mathlib.Data.Nat.Basic
 
 namespace DoublingRules
 
-class DoublingAlgebra (α : Type u)
-  extends Add α, Mul α, Neg α, Zero α
+class DoublingAlgebraAdd (α : Type u)
+  extends Add α, Neg α, Zero α
 
-inductive Number (α : Type u) : ℕ → Type u where
-  | ofBase (a : α) : Number α 0
-  | btree {n : ℕ} (left right : Number α n) : Number α (n + 1)
+class DoublingAlgebra (a : Type u)
+  extends DoublingAlgebraAdd a, Mul a
+
+inductive Number (Base : Type u) : ℕ → Type u where
+  | ofBase (a : Base) : Number Base 0
+  | btree {n : ℕ} (left right : Number Base n) : Number Base (n + 1)
 
 namespace CharacteristicsRules
 
@@ -62,34 +65,36 @@ structure Rule where
 
 structure Rules where
   rulesList : List Rule
-  α : Type u
-  algebra : DoublingAlgebra α
-  conj {n : ℕ} : Number α n → Number α n
+  Base : Type u
+  algebra : DoublingAlgebra Base
+  conj {n : ℕ} : Number Base n → Number Base n
 
-structure BaseComm (r : Rules) : Prop where
-  add_comm : ∀ a b : r.α,
-    r.algebra.add a b = r.algebra.add b a
+structure BaseComm {Base : Type u} (alg : DoublingAlgebraAdd Base) : Prop where
+  add_comm : ∀ a b : Base,
+    alg.add a b = alg.add b a
 
-structure BaseZero (r : Rules) : Prop where
-  add_zero : ∀ a : r.α,
-    r.algebra.add a r.algebra.zero = a
-  zero_add : ∀ a : r.α,
-    r.algebra.add r.algebra.zero a = a
+structure BaseZero {Base : Type u} (alg : DoublingAlgebraAdd Base) : Prop where
+  add_zero : ∀ a : Base,
+    alg.add a alg.zero = a
+  zero_add : ∀ a : Base,
+    alg.add alg.zero a = a
 
-  add_neg_cancel : ∀ a : r.α,
-    r.algebra.add a (r.algebra.neg a) = r.algebra.zero
-  neg_add_cancel : ∀ a : r.α,
-    r.algebra.add (r.algebra.neg a) a = r.algebra.zero
+structure BaseNeg {Base : Type u} (alg : DoublingAlgebraAdd Base) : Prop where
+  add_neg_cancel : ∀ a : Base,
+    alg.add a (alg.neg a) = alg.zero
+  neg_add_cancel : ∀ a : Base,
+    alg.add (alg.neg a) a = alg.zero
 
-structure BaseAssoc (r : Rules) : Prop where
-  add_assoc : ∀ a b c : r.α,
-    r.algebra.add (r.algebra.add a b) c =
-    r.algebra.add a (r.algebra.add b c)
+structure BaseAssoc {Base : Type u} (alg : DoublingAlgebraAdd Base) : Prop where
+  add_assoc : ∀ a b c : Base,
+    alg.add (alg.add a b) c =
+    alg.add a (alg.add b c)
 
-structure BaseAdd (r : Rules) : Prop where
-  comm : BaseComm r
-  zero : BaseZero r
-  assoc : BaseAssoc r
+structure BaseAdditive {Base : Type u} (alg : DoublingAlgebraAdd Base) : Prop where
+  comm  : BaseComm  alg
+  zero  : BaseZero  alg
+  neg   : BaseNeg   alg
+  assoc : BaseAssoc alg
 
 end DoublingRules
 
