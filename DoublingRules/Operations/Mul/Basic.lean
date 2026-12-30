@@ -50,7 +50,7 @@ def placementResult (placement : CharacteristicsRules.Placement)
   | .left => Number.btree α (Add.zero alg n)
   | .right => Number.btree (Add.zero alg n) α
 
-def evalMulRules (rules : Rules) (rule_list : List Rule)
+private def evalMulRules (rules : Rules) (rule_list : List Rule)
     {n : ℕ} (α β : Number rules.Base n) : Number rules.Base n :=
   match α, β with
   | .ofBase a, .ofBase b => .ofBase (rules.algebra.mul a b)

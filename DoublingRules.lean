@@ -5,3 +5,7 @@ Authors: Александр
 -/
 
 import DoublingRules.Basic
+import DoublingRules.notations
+import DoublingRules.Operations.Add.Basic
+import DoublingRules.Operations.Add.lemmas
+import DoublingRules.Operations.Mul.Basic
